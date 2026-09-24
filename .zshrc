@@ -1,3 +1,4 @@
+#zmodload zsh/zprof
 export LC_ALL=ja_JP.UTF-8
 
 PROMPT="%F{cyan}[%~]%f %# "
@@ -79,6 +80,9 @@ function dreslogf() {
     docker restart $1 && dlogf $1
 }
 
+#aws
+alias ssologin='aws sso login'
+
 #golang
 export GOPATH=$HOME/go
 export GODEBUG=asyncpreemptoff=1
@@ -89,7 +93,10 @@ switchGOROOT() {
 	export PATH=$GOROOT/bin:$PATH
 	go version
 }
-switchGOROOT 1.22.7
+switchGOROOT 1.23.2
+
+#docker
+export DOCKER_HOST=unix:///Users/gosagawa/.rd/docker.sock
 
 # 重複したパスを削除
 typeset -U PATH
@@ -158,3 +165,34 @@ complete -o nospace -C /usr/local/Cellar/tfenv/1.0.1/versions/0.12.9/terraform t
 
 eval "$(direnv hook zsh)"
 export PATH="$HOME/.nodebrew/current/bin:$PATH"
+export PATH="/usr/local/opt/mysql-client@8.4/bin:$PATH"
+export AWS_PAGER=""
+export PATH="$HOME/.local/bin:$PATH"
+
+### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
+export PATH="/Users/gosagawa/.rd/bin:$PATH"
+### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
+
+if [ -d ${HOME}/.nvm ]; then
+  # Set NVM_DIR if not already set
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+
+  # Lazy load NVM
+  nvm() {
+    unset -f nvm
+    source "${NVM_DIR}/nvm.sh"
+    nvm "$@"
+  }
+
+  # Add default Node version to PATH if it exists
+  if [ -f "${NVM_DIR}/alias/default" ]; then
+    DEFAULT_NODE_VERSION=$(cat "${NVM_DIR}/alias/default")
+    NODE_BIN_PATH="${NVM_DIR}/versions/node/v${DEFAULT_NODE_VERSION}/bin"
+    if [ -d "${NODE_BIN_PATH}" ]; then
+      export PATH="${NODE_BIN_PATH}:$PATH"
+      export NODE_PATH="${NVM_DIR}/versions/node/v${DEFAULT_NODE_VERSION}/lib/node_modules"
+    fi
+  fi
+fi
+
+#zprof
