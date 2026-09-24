@@ -115,6 +115,9 @@ repo = 'airblade/vim-gitgutter'
 [[plugins]]
 repo = 'mattn/vim-goimports'
 
+[[plugins]]
+repo = 'kyoh86/vim-go-coverage'
+
 #--------------------------------------------------------------
 # fzf
 
