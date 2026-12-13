@@ -105,6 +105,7 @@ typeset -U PATH
 export PATH=$PATH:$HOME/Library/Python/3.10/bin
 
 #tmux
+alias tmuxkill10='tmux list-windows -F "#{window_index}" | awk '\''$1 >= 10'\'' | xargs -I {} tmux kill-window -t {}'
 [[ -s /Users/gsagawa/.tmuxinator/scripts/tmuxinator ]] && source /Users/gsagawa/.tmuxinator/scripts/tmuxinator
 
 _tmuxinator() {
@@ -196,3 +197,4 @@ if [ -d ${HOME}/.nvm ]; then
 fi
 
 #zprof
+eval "$(git-wt --init zsh)"
