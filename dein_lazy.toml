@@ -28,17 +28,4 @@
  repo='shun/ddc-vim-lsp'
  on_source = 'ddc.vim'
 
-[[plugins]]
- repo = 'hrsh7th/vim-vsnip'
- on_event = 'InsertEnter'
- depends = ['friendly-snippets']
-
-[[plugins]]
- repo = 'Shougo/ddc-source-lsp'
-
-[[plugins]]
- repo = 'uga-rosa/ddc-source-vsnip'
-
-[[plugins]]
- repo = 'rafamadriz/friendly-snippets'
 

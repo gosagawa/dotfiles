@@ -2,6 +2,10 @@
 "--------------------------------------------------------------------------
 " base setting
 
+augroup MyAutoCmd
+  autocmd!
+augroup END
+
 set noswapfile
 set ruler
 set cmdheight=2
@@ -19,24 +23,17 @@ set expandtab
 filetype plugin on
 filetype indent on
 
-syntax on
-colorscheme desert
-
-set clipboard&
-set clipboard+=unnamed
+set clipboard=unnamed,autoselect
 
 " Configuration file for vim
 set modelines=0		" CVE-2007-2438
 
-" Normally we use vim-extensions. If you want true vi-compatibility
-" remove change the following statements
-set nocompatible	" Use Vim defaults instead of 100% vi compatibility
 set backspace=2		" more powerful backspacing
 
 " Don't write backup file if vim is being called by "crontab -e"
-au BufWrite /private/tmp/crontab.* set nowritebackup nobackup
+autocmd MyAutoCmd BufWrite /private/tmp/crontab.* set nowritebackup nobackup
 " Don't write backup file if vim is being called by "chpass"
-au BufWrite /private/etc/pw.* set nowritebackup nobackup
+autocmd MyAutoCmd BufWrite /private/etc/pw.* set nowritebackup nobackup
 set backupcopy=yes
 
 set encoding=utf-8
@@ -94,10 +91,6 @@ nnoremap <silent> <Space>eg  :<C-u>edit $MYGVIMRC<CR>
 nnoremap <silent> <Space>rv :<C-u>source $MYVIMRC \| if has('gui_running') \| source $MYGVIMRC \| endif <CR>
 nnoremap <silent> <Space>rg :<C-u>source $MYGVIMRC<CR>
 
-augroup MyAutoCmd
-    autocmd!
-augroup END
-
 if !has('gui_running') && !(has('win32') || has('win64'))
     " .vimrcの再読込時にも色が変化するようにする
     autocmd MyAutoCmd BufWritePost $MYVIMRC nested source $MYVIMRC
@@ -139,7 +132,12 @@ if dein#load_state(s:dein_dir)
   call dein#save_state()
 endif
 
-call map(dein#check_clean(), "delete(v:val, 'rf')")
+" 不要になったプラグインの削除は必要な時だけ :DeinClean で行う
+command! DeinClean call map(dein#check_clean(), "delete(v:val, 'rf')") | call dein#recache_runtimepath()
+
+" プラグインの colorscheme を使うため、dein の読み込み後に設定する
+syntax on
+colorscheme desert
 
 " If you want to install not installed plugins on startup.
 if dein#check_install()
@@ -149,43 +147,26 @@ endif
 "--------------------------------------------------------------------------
 "display setting
 
-set statusline=%<%f\%{fugitive#statusline()}\ %m%r%h%w%{'['.(&fenc!=''?&fenc:&enc).']['.&ff.']'}%=%l,%c%V%8P
 set number
-set autoindent
 set incsearch
 set hlsearch
 set showmatch
 
-set clipboard=unnamed,autoselect
-
 set list
 set listchars=tab:»-,trail:-,extends:»,precedes:«,nbsp:%
 
-" 全角スペース・行末のスペース・タブの可視化
-if has("syntax")
-    syntax on
-
-    " PODバグ対策
-    syn sync fromstart
-
-    function! ActivateInvisibleIndicator()
-        " 下の行の"　"は全角スペース
-        syntax match InvisibleJISX0208Space "　" display containedin=ALL
-        highlight InvisibleJISX0208Space term=underline ctermbg=Blue guibg=darkgray gui=underline
-        "syntax match InvisibleTrailedSpace "[ \t]\+$" display containedin=ALL
-        "highlight InvisibleTrailedSpace term=underline ctermbg=Red guibg=NONE gui=undercurl guisp=darkorange
-        "syntax match InvisibleTab "\t" display containedin=ALL
-        "highlight InvisibleTab term=underline ctermbg=white gui=undercurl guisp=darkslategray
-    endfunction
-
-    augroup invisible
-        autocmd! invisible
-        autocmd BufNew,BufRead * call ActivateInvisibleIndicator()
-    augroup END
-endif
+" 全角スペースの可視化
+function! s:highlight_zenkaku_space() abort
+  if !exists('w:zenkaku_space_match')
+    " 下の行の"　"は全角スペース
+    let w:zenkaku_space_match = matchadd('ZenkakuSpace', '　')
+  endif
+endfunction
+highlight ZenkakuSpace term=underline ctermbg=Blue guibg=darkgray gui=underline
+autocmd MyAutoCmd ColorScheme * highlight ZenkakuSpace term=underline ctermbg=Blue guibg=darkgray gui=underline
+autocmd MyAutoCmd VimEnter,WinEnter,WinNew * call s:highlight_zenkaku_space()
 
 "Airline
-set laststatus=2
 set showtabline=2 " 常にタブラインを表示
 set t_Co=256 " この設定がないと色が正しく表示されない
 let g:airline#extensions#tabline#enabled = 1
@@ -194,28 +175,17 @@ let g:airline_theme='papercolor' "落ち着いた色調が好き
 let g:airline_powerline_fonts = 1
 
 "--------------------------------------------------------------------------
-" syntastic
-set statusline+=%#warningmsg#
-" set statusline+=%{SyntasticStatuslineFlag()}
-set statusline+=%*
-
-let g:syntastic_always_populate_loc_list = 0
-let g:syntastic_auto_loc_list = 0
-let g:syntastic_check_on_open = 1
-let g:syntastic_check_on_wq = 0
-let g:syntastic_go_checkers = ['go', 'golint', 'govet', 'errcheck','misspell']
-
-"--------------------------------------------------------------------------
 "ddu.vim
 
-let win_border = 'rounded'
-let win_height = '&lines - 3'
-let win_width = '&columns / 2 - 3'
-let win_col = 1
-let win_row = 0
-let preview_row = 3
-let preview_col = '&columns / 2'
+let s:win_border = 'rounded'
+let s:win_height = '&lines - 3'
+let s:win_width = '&columns / 2 - 3'
+let s:win_col = 1
+let s:win_row = 0
+let s:preview_row = 3
+let s:preview_col = '&columns / 2'
 
+if dein#is_available('ddu.vim')
 call ddu#custom#patch_global({
 \	'ui': 'ff',
 \	'uiParams': {
@@ -228,17 +198,17 @@ call ddu#custom#patch_global({
 \			'startFilter': v:true,
 \			'filterSplitDirection': 'floating',
 \			'filterFloatingPosition': 'top',
-\			'floatingBorder': win_border,
-\			'winHeight': win_height,
-\			'winWidth': win_width,
-\			'winRow': win_row,
-\			'winCol': win_col,
+\			'floatingBorder': s:win_border,
+\			'winHeight': s:win_height,
+\			'winWidth': s:win_width,
+\			'winRow': s:win_row,
+\			'winCol': s:win_col,
 \			'previewFloating': v:true,
-\			'previewFloatingBorder': win_border,
-\			'previewHeight': win_height,
-\			'previewWidth': win_width,
-\			'previewRow': preview_row,
-\			'previewCol': preview_col,
+\			'previewFloatingBorder': s:win_border,
+\			'previewHeight': s:win_height,
+\			'previewWidth': s:win_width,
+\			'previewRow': s:preview_row,
+\			'previewCol': s:preview_col,
 \		},
 \		'filer': {
 \			'winWidth': 40,
@@ -311,6 +281,7 @@ call ddu#custom#patch_local('grep', {
 \	 },
 \	'resume': v:true,
 \ })
+endif
 
 nnoremap <Leader>b <Cmd>Ddu buffer -ui-param-ff-startFilter=v:false<CR>
 nnoremap <Leader>o <Cmd>Ddu line<CR>
@@ -324,7 +295,7 @@ nnoremap <C-p> <Cmd>call ddu#ui#multi_actions(['cursorPrevious', 'itemAction'], 
 "--------------------
 " FF
 "--------------------
-autocmd FileType ddu-ff call s:ddu_ff_settings()
+autocmd MyAutoCmd FileType ddu-ff call s:ddu_ff_settings()
 function! s:ddu_ff_settings() abort
 	nnoremap <buffer><silent> <CR> <Cmd>call ddu#ui#do_action('itemAction')<CR>
 	nnoremap <buffer><silent> s <Cmd>call ddu#ui#do_action('toggleSelectItem')<CR>
@@ -332,7 +303,7 @@ function! s:ddu_ff_settings() abort
 	nnoremap <buffer><silent> q <Cmd>call ddu#ui#do_action('quit')<CR>
 	nnoremap <buffer><silent> <C-g> <Cmd>call ddu#ui#do_action('quit')<CR>
 endfunction
-autocmd FileType ddu-ff-filter call s:ddu_filter_my_settings()
+autocmd MyAutoCmd FileType ddu-ff-filter call s:ddu_filter_my_settings()
 function! s:ddu_filter_my_settings() abort
 	inoremap <buffer> <C-n> <Nop>
 	inoremap <buffer> <C-p> <Nop>
@@ -354,7 +325,7 @@ nnoremap <Leader>fi <Cmd>call ddu#start({
 \   'searchPath': expand('%:p'),
 \ })<CR>
 
-autocmd FileType ddu-filer call s:ddu_filer_my_settings()
+autocmd MyAutoCmd FileType ddu-filer call s:ddu_filer_my_settings()
 function! s:ddu_filer_my_settings() abort
 
 	nnoremap <buffer><silent> hd
@@ -389,7 +360,7 @@ function! s:ddu_filer_my_settings() abort
 	nnoremap <buffer><silent> yy <Cmd>call ddu#ui#do_action('itemAction', {'name': 'yank'})<CR>
 endfunction
 
-function ToggleHidden()
+function! ToggleHidden()
   const current = ddu#custom#get_current(b:ddu_ui_name)
   const source_options = get(current, 'sourceOptions', {})
   const source_options_all = get(source_options, '_', {})
@@ -415,14 +386,14 @@ function! s:execute_ctags() abort
   " タグファイルのディレクトリパスを取得
   " `:p:h`の部分は、:h filename-modifiersで確認
   let tags_dirpath = fnamemodify(tags_path, ':p:h')
-  " 見つかったタグファイルのディレクトリに移動して、ctagsをバックグラウンド実行（エラー出力破棄）
-  execute 'silent !cd' tags_dirpath '&& ctags -R -f' tag_name '2> /dev/null &'
+  " 見つかったタグファイルのディレクトリで、ctagsを非同期実行（出力は破棄）
+  call job_start(['ctags', '-R', '-f', tag_name], {
+        \ 'cwd': tags_dirpath,
+        \ 'in_io': 'null', 'out_io': 'null', 'err_io': 'null',
+        \ })
 endfunction
 
-augroup ctags
-  autocmd!
-  autocmd BufWritePost * call s:execute_ctags()
-augroup END
+autocmd MyAutoCmd BufWritePost * call s:execute_ctags()
 
 "--------------------------------------------------------------------------
 "ack.vim setting
@@ -462,6 +433,7 @@ nnoremap sp :<C-u>sp<CR>
 nnoremap sq :<C-u>q<CR>
 nnoremap sQ :<C-u>bd<CR>
 
+if dein#is_available('vim-submode')
 call submode#enter_with('bufmove', 'n', '', 's>', '<C-w>>')
 call submode#enter_with('bufmove', 'n', '', 's<', '<C-w><')
 call submode#enter_with('bufmove', 'n', '', 's+', '<C-w>+')
@@ -470,10 +442,10 @@ call submode#map('bufmove', 'n', '', '>', '<C-w>>')
 call submode#map('bufmove', 'n', '', '<', '<C-w><')
 call submode#map('bufmove', 'n', '', '+', '<C-w>+')
 call submode#map('bufmove', 'n', '', '-', '<C-w>-')
+endif
 
 "--------------------------------------------------------------------------
 " fzf setting
-set rtp+=/usr/local/opt/fzf
 nmap ;b :Buffers<CR>
 nmap ;f :Files<CR>
 "nmap r :Tags<CR>
@@ -514,25 +486,23 @@ nmap <silent> tcc :GoCoverClearAll<CR>
 "--------------------------------------------------------------------------
 "html setting
 
-au FileType html setlocal sw=2 sts=2 ts=4 et
+autocmd MyAutoCmd FileType html setlocal sw=2 sts=2 ts=4 et
 
 "--------------------------------------------------------------------------
 "php setting
 
-au FileType php setlocal sw=4 sts=4 ts=4 et
+autocmd MyAutoCmd FileType php setlocal sw=4 sts=4 ts=4 et
 
 "--------------------------------------------------------------------------
 "cpp setting
 
-au FileType cpp setlocal sw=4 sts=4 ts=4 et
-autocmd FileType cpp ClangFormatAutoEnable
+autocmd MyAutoCmd FileType cpp setlocal sw=4 sts=4 ts=4 et
+autocmd MyAutoCmd FileType cpp ClangFormatAutoEnable
 
 "--------------------------------------------------------------------------
 "lsp
 
-if empty(globpath(&rtp, 'autoload/lsp.vim'))
-  finish
-endif
+if !empty(globpath(&rtp, 'autoload/lsp.vim'))
 
 function! s:on_lsp_buffer_enabled() abort
   setlocal omnifunc=lsp#complete
@@ -542,13 +512,10 @@ function! s:on_lsp_buffer_enabled() abort
   nmap <buffer> <Leader>rn <plug>(lsp-rename)
   nmap <buffer> <Leader>d <plug>(lsp-type-definition)
   nmap <buffer> <Leader>rf <plug>(lsp-references)
-  inoremap <expr> <cr> pumvisible() ? "\<c-y>\<cr>" : "\<cr>"
+  inoremap <buffer> <expr> <cr> pumvisible() ? "\<c-y>\<cr>" : "\<cr>"
 endfunction
 
-augroup lsp_install
-  au!
-  autocmd User lsp_buffer_enabled call s:on_lsp_buffer_enabled()
-augroup END
+autocmd MyAutoCmd User lsp_buffer_enabled call s:on_lsp_buffer_enabled()
 command! LspDebug let lsp_log_verbose=1 | let lsp_log_file = expand('~/lsp.log')
 
 let g:lsp_diagnostics_enabled = 1
@@ -579,58 +546,39 @@ let g:lsp_settings['gopls'] = {
   \    },
   \  },
   \}
-
+endif
 
 "--------------------------------------------------------------------------
 " ddc.vim
 
-call ddc#custom#patch_global('ui', 'native')
-
-call ddc#custom#patch_global('sources', ['vim-lsp', 'around'])
-" call ddc#custom#patch_global('sources', ['vim-lsp', 'around', 'vsnip'])
-call ddc#custom#patch_global('sourceOptions', {
-      \   '_': {
-      \     'matchers': ['matcher_head'],
-      \     'sorters': ['sorter_rank'],
-      \     'converters': ['converter_remove_overlap'],
-      \   },
-      \   'around': {'mark': 'A'},
-      \   'vim-lsp': {
-      \     'mark': 'L',
-      \     'forceCompletionPattern': '\.\w*|:\w*|->\w*',
-      \   },
-      \   'vsnip': {
-      \     'mark': 'vsnip',
-      \   },
-      \ })
-
-call ddc#custom#patch_global('sourceParams', {
-      \ 'around': {'maxSize': 500},
-      \ })
-
-" inoremap <silent><expr> <TAB>
-"       \ ddc#map#pum_visible() ? '<C-n>' :
-"       \ (col('.') <= 1 <Bar><Bar> getline('.')[col('.') - 2] =~# '\s') ?
-"       \ '<TAB>' : ddc#map#manual_complete()
-" inoremap <expr><S-TAB>  ddc#map#pum_visible() ? '<C-p>' : '<C-h>'
-" inoremap <expr><cr> ddc#map#pum_visible() ? '<C-y>' : '<cr>'
-
-call ddc#enable()
+" ddc.vim は InsertEnter で遅延ロードするので、設定は読み込み時に hook_source で行う
+function! s:init_ddc() abort
+  call ddc#custom#patch_global('ui', 'native')
+  call ddc#custom#patch_global('sources', ['vim-lsp', 'around'])
+  call ddc#custom#patch_global('sourceOptions', {
+        \   '_': {
+        \     'matchers': ['matcher_head'],
+        \     'sorters': ['sorter_rank'],
+        \     'converters': ['converter_remove_overlap'],
+        \   },
+        \   'around': {'mark': 'A'},
+        \   'vim-lsp': {
+        \     'mark': 'L',
+        \     'forceCompletionPattern': '\.\w*|:\w*|->\w*',
+        \   },
+        \ })
+  call ddc#custom#patch_global('sourceParams', {
+        \ 'around': {'maxSize': 500},
+        \ })
+  call ddc#enable()
+endfunction
+call dein#set_hook('ddc.vim', 'hook_source', function('s:init_ddc'))
 
 set completeopt+=menuone
 
 
 "--------------------------------------------------------------------------
 " snippet
-
-" vsnip
-imap <expr> <C-y> vsnip#expandable() ? '<Plug>(vsnip-expand)' : '<C-y>'
-smap <expr> <C-y> vsnip#expandable() ? '<Plug>(vsnip-expand)' : '<C-y>'
-imap <expr> <space> vsnip#jumpable(1)  ? '<Plug>(vsnip-jump-next)' : '<space>'
-smap <expr> <space> vsnip#jumpable(1)  ? '<Plug>(vsnip-jump-next)' : '<space>'
-imap <expr> <s-tab> vsnip#jumpable(-1) ? '<Plug>(vsnip-jump-prev)' : '<s-tab>'
-smap <expr> <s-tab> vsnip#jumpable(-1) ? '<Plug>(vsnip-jump-prev)' : '<s-tab>'
-let g:vsnip_filetypes = {}
 
 " ultisnips
 let g:UltiSnipsExpandTrigger="<C-u>"
@@ -650,8 +598,7 @@ let g:terraform_fmt_on_save=1
 let g:quickrun_config = get(g:, 'quickrun_config', {})
 
 let g:quickrun_config._ = {
-\   'runner'    : 'vimproc',
-\   'runner/vimproc/updatetime' : 60,
+\   'runner'    : 'job',
 \   'outputter' : 'error',
 \   'outputter/error/success' : 'buffer',
 \   'outputter/error/error'   : 'quickfix',

@@ -6,15 +6,12 @@
 repo = 'Shougo/dein.vim'
 
 [[plugins]]
-repo = 'Shougo/vimproc.vim'
-build = 'make'
-
-[[plugins]]
 repo = 'kana/vim-submode'
 
 #--------------------------------------------------------------
 # vim appearance
 
+# colorscheme desert はこのプラグイン版（背景色を指定しない旧版）を使っている
 [[plugins]]
 repo = 'flazz/vim-colorschemes'
 
@@ -89,9 +86,6 @@ repo = 'Shougo/ddu-kind-word'
 repo = 'ryota2357/ddu-column-icon_filename'
 
 [[plugins]]
-repo = 'Shougo/ddu-column-filename'
-
-[[plugins]]
 repo = 'Shougo/ddu-commands.vim'
 
 [[plugins]]
@@ -134,9 +128,6 @@ if = 'isdirectory("/usr/local/opt/fzf")'
 
 [[plugins]]
 repo='vim-denops/denops.vim'
-
-[[plugins]]
-repo='Shougo/pum.vim'
 
 [[plugins]]
 repo='prabirshrestha/vim-lsp'
