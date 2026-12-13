@@ -60,12 +60,22 @@ inoremap jk <esc>
 nnoremap ss :<C-u>update<CR>
 
 " move cursol
-noremap j gj
-noremap k gk
+" 表示行で移動する。カウント付き（5j など）は論理行で移動する
+" オペレータ待機モードでは標準の j/k（行単位）のままにする
+nnoremap <expr> j v:count ? 'j' : 'gj'
+nnoremap <expr> k v:count ? 'k' : 'gk'
+xnoremap <expr> j v:count ? 'j' : 'gj'
+xnoremap <expr> k v:count ? 'k' : 'gk'
+" オペレータ待機モードでも使う（dL で行末まで削除など）
+" 選択モード（スニペットのプレースホルダ等）では文字入力にしたいので外す
 noremap <S-h>   ^
 noremap <S-j>   }
 noremap <S-k>   {
 noremap <S-l>   $
+sunmap <S-h>
+sunmap <S-j>
+sunmap <S-k>
+sunmap <S-l>
 
 " not using
 nnoremap ZZ <Nop>
@@ -87,15 +97,16 @@ inoremap <S-CR> <End><CR>
 inoremap <C-S-CR> <Home><CR><Up>
 nnoremap <S-CR> mzo<ESC>`z
 nnoremap <C-S-CR> mzO<ESC>`z
-map ✠ <S-CR>
+nmap ✠ <S-CR>
 imap ✠ <S-CR>
-map ✢ <C-S-CR>
+nmap ✢ <C-S-CR>
 imap ✢ <C-S-CR>
 
 "--------------------------------------------------------------------------
 " operator-camelize
 
-map <Leader>c <plug>(operator-camelize-toggle)
+nmap <Leader>c <plug>(operator-camelize-toggle)
+xmap <Leader>c <plug>(operator-camelize-toggle)
 
 "--------------------------------------------------------------------------
 "vimrc reedit setting
