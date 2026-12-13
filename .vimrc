@@ -58,7 +58,6 @@ set fileformats=unix,dos,mac
 let mapleader = "\<Space>"
 inoremap jk <esc>
 nnoremap ss :<C-u>update<CR>
-nnoremap bf :ls<CR>:buf
 
 " move cursol
 noremap j gj
@@ -75,13 +74,13 @@ nnoremap Q <Nop>
 
 " search,convert
 nnoremap <silent> <Space><Space> "zyiw:let @/ = '\<' . @z . '\>'<CR>:set hlsearch<CR>
-nnoremap <silent> ** "zyiw:let @/ =  @z <CR>:set hlsearch<CR>
+nnoremap <silent> <Leader>* "zyiw:let @/ =  @z <CR>:set hlsearch<CR>
 nnoremap <silent> <Esc><Esc> <Cmd>nohlsearch<CR>
 nmap # <Space><Space>:%s/<C-r>///g<Left><Left>
 
 " search,convert
 nnoremap Y y$
-nnoremap ya :%y<CR>
+nnoremap <Leader>y :%y<CR>
 
 " add empty line
 inoremap <S-CR> <End><CR>
@@ -100,10 +99,8 @@ map <Leader>c <plug>(operator-camelize-toggle)
 
 "--------------------------------------------------------------------------
 "vimrc reedit setting
-nnoremap <silent> <Space>ev  :<C-u>edit $MYVIMRC<CR>
-nnoremap <silent> <Space>eg  :<C-u>edit $MYGVIMRC<CR>
-nnoremap <silent> <Space>rv :<C-u>source $MYVIMRC \| if has('gui_running') \| source $MYGVIMRC \| endif <CR>
-nnoremap <silent> <Space>rg :<C-u>source $MYGVIMRC<CR>
+nnoremap <silent> <Leader>ve :<C-u>edit $MYVIMRC<CR>
+nnoremap <silent> <Leader>vr :<C-u>source $MYVIMRC<CR>
 
 if !has('gui_running') && !(has('win32') || has('win64'))
     " .vimrcの再読込時にも色が変化するようにする
@@ -299,7 +296,7 @@ endif
 
 nnoremap <Leader>b <Cmd>Ddu buffer -ui-param-ff-startFilter=v:false<CR>
 nnoremap <Leader>o <Cmd>Ddu line<CR>
-nnoremap <Leader>r <Cmd>Ddu register -ui-param-ff-startFilter=v:false<CR>
+nnoremap <Leader>" <Cmd>Ddu register -ui-param-ff-startFilter=v:false<CR>
 nnoremap <Leader>e <Cmd>Ddu -name=file_rec<CR>
 nnoremap <Leader>/ <Cmd>Ddu rg -name=grep -source-param-rg-input='`'Pattern: '->input('<cword>'->expand())`'<CR>
 nnoremap <C-g> <Cmd>Ddu -name=grep<CR>
@@ -413,7 +410,7 @@ autocmd MyAutoCmd BufWritePost * call s:execute_ctags()
 "ack.vim setting
 
 let g:ackprg = 'ag --nogroup --nocolor --column'
-nnoremap ;m :Ack!<space>
+nnoremap <Leader>fm :Ack!<space>
 
 "--------------------------------------------------------------------------
 "window movement
@@ -460,10 +457,10 @@ endif
 
 "--------------------------------------------------------------------------
 " fzf setting
-nnoremap ;b :Buffers<CR>
-nnoremap ;f :Files<CR>
+nnoremap <Leader>fb :Buffers<CR>
+nnoremap <Leader>ff :Files<CR>
 "nmap r :Tags<CR>
-nnoremap ,; :Ag<CR>
+nnoremap <Leader>fa :Ag<CR>
 
 "--------------------------------------------------------------------------
 "git setting
@@ -494,13 +491,13 @@ autocmd MyAutoCmd ColorScheme * call s:gitgutter_highlight()
 let test#strategy = "dispatch"
 let test#go#runner = 'gotest'
 
-nnoremap <silent> tn :TestNearest<CR>
-nnoremap <silent> tf :TestFile<CR>
-nnoremap <silent> ts :TestSuite<CR>
-nnoremap <silent> tl :TestLast<CR>
-nnoremap <silent> tv :TestVisit<CR>
-nnoremap <silent> tc :GoCover<CR>
-nnoremap <silent> tcc :GoCoverClearAll<CR>
+nnoremap <silent> <Leader>tn :TestNearest<CR>
+nnoremap <silent> <Leader>tf :TestFile<CR>
+nnoremap <silent> <Leader>ts :TestSuite<CR>
+nnoremap <silent> <Leader>tl :TestLast<CR>
+nnoremap <silent> <Leader>tv :TestVisit<CR>
+nnoremap <silent> <Leader>tc :GoCover<CR>
+nnoremap <silent> <Leader>tC :GoCoverClearAll<CR>
 
 "--------------------------------------------------------------------------
 "html setting
