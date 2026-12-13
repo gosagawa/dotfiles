@@ -15,20 +15,33 @@ set showcmd
 
 " indent
 set autoindent
-set smartindent
 set tabstop=4
 set shiftwidth=2
+set softtabstop=-1  " shiftwidth と同じ幅にする
 set smarttab
 set expandtab
-filetype plugin on
-filetype indent on
 
 set clipboard=unnamed,autoselect
 
 " Configuration file for vim
 set modelines=0		" CVE-2007-2438
 
-set backspace=2		" more powerful backspacing
+set backspace=indent,eol,start
+
+" search
+set ignorecase
+set smartcase
+
+" buffer / undo
+set hidden
+set undofile
+let &undodir = expand('~/.vim/undo')
+if !isdirectory(&undodir)
+  call mkdir(&undodir, 'p')
+endif
+
+" gitgutter などの反映を早くする
+set updatetime=300
 
 " Don't write backup file if vim is being called by "crontab -e"
 autocmd MyAutoCmd BufWrite /private/tmp/crontab.* set nowritebackup nobackup
@@ -45,7 +58,7 @@ set fileformats=unix,dos,mac
 let mapleader = "\<Space>"
 inoremap jk <esc>
 nnoremap ss :<C-u>update<CR>
-nmap bf :ls<CR>:buf
+nnoremap bf :ls<CR>:buf
 
 " move cursol
 noremap j gj
@@ -63,6 +76,7 @@ nnoremap Q <Nop>
 " search,convert
 nnoremap <silent> <Space><Space> "zyiw:let @/ = '\<' . @z . '\>'<CR>:set hlsearch<CR>
 nnoremap <silent> ** "zyiw:let @/ =  @z <CR>:set hlsearch<CR>
+nnoremap <silent> <Esc><Esc> <Cmd>nohlsearch<CR>
 nmap # <Space><Space>:%s/<C-r>///g<Left><Left>
 
 " search,convert
@@ -70,8 +84,8 @@ nnoremap Y y$
 nnoremap ya :%y<CR>
 
 " add empty line
-imap <S-CR> <End><CR>
-imap <C-S-CR> <Home><CR><Up>
+inoremap <S-CR> <End><CR>
+inoremap <C-S-CR> <Home><CR><Up>
 nnoremap <S-CR> mzo<ESC>`z
 nnoremap <C-S-CR> mzO<ESC>`z
 map ✠ <S-CR>
@@ -97,8 +111,8 @@ if !has('gui_running') && !(has('win32') || has('win64'))
 else
     " .vimrcの再読込時にも色が変化するようにする
     autocmd MyAutoCmd BufWritePost $MYVIMRC source $MYVIMRC |
-                \if has('gui_running') | source $MYGVIMRC
-    autocmd MyAutoCmd BufWritePost $MYGVIMRC if has('gui_running') | source $MYGVIMRC
+                \if has('gui_running') | source $MYGVIMRC | endif
+    autocmd MyAutoCmd BufWritePost $MYGVIMRC if has('gui_running') | source $MYGVIMRC | endif
 endif
 
 "--------------------------------------------------------------------------
@@ -135,8 +149,9 @@ endif
 " 不要になったプラグインの削除は必要な時だけ :DeinClean で行う
 command! DeinClean call map(dein#check_clean(), "delete(v:val, 'rf')") | call dein#recache_runtimepath()
 
-" プラグインの colorscheme を使うため、dein の読み込み後に設定する
-syntax on
+" プラグインの ftplugin / colorscheme を使うため、dein の読み込み後に設定する
+filetype plugin indent on
+syntax enable
 colorscheme desert
 
 " If you want to install not installed plugins on startup.
@@ -168,7 +183,6 @@ autocmd MyAutoCmd VimEnter,WinEnter,WinNew * call s:highlight_zenkaku_space()
 
 "Airline
 set showtabline=2 " 常にタブラインを表示
-set t_Co=256 " この設定がないと色が正しく表示されない
 let g:airline#extensions#tabline#enabled = 1
 let g:airline#extensions#tabline#buffer_idx_mode = 1
 let g:airline_theme='papercolor' "落ち着いた色調が好き
@@ -399,7 +413,7 @@ autocmd MyAutoCmd BufWritePost * call s:execute_ctags()
 "ack.vim setting
 
 let g:ackprg = 'ag --nogroup --nocolor --column'
-nmap ;m :Ack!<space>
+nnoremap ;m :Ack!<space>
 
 "--------------------------------------------------------------------------
 "window movement
@@ -446,10 +460,10 @@ endif
 
 "--------------------------------------------------------------------------
 " fzf setting
-nmap ;b :Buffers<CR>
-nmap ;f :Files<CR>
+nnoremap ;b :Buffers<CR>
+nnoremap ;f :Files<CR>
 "nmap r :Tags<CR>
-nmap ,; :Ag<CR>
+nnoremap ,; :Ag<CR>
 
 "--------------------------------------------------------------------------
 "git setting
@@ -466,22 +480,27 @@ nnoremap <silent> <Leader>gps :G push<CR>
 nnoremap <silent> <Leader>gpl :G pull<CR>
 nnoremap <silent> <Leader>gbr :G branch<CR>
 
-hi GitGutterAdd    guifg=#009900 ctermfg=2
-hi GitGutterChange guifg=#bbbb00 ctermfg=3
-hi GitGutterDelete guifg=#ff2222 ctermfg=1
+" colorscheme を変えても消えないよう ColorScheme で再設定する
+function! s:gitgutter_highlight() abort
+  highlight GitGutterAdd    guifg=#009900 ctermfg=2
+  highlight GitGutterChange guifg=#bbbb00 ctermfg=3
+  highlight GitGutterDelete guifg=#ff2222 ctermfg=1
+endfunction
+call s:gitgutter_highlight()
+autocmd MyAutoCmd ColorScheme * call s:gitgutter_highlight()
 
 "--------------------------------------------------------------------------
 " test setting
 let test#strategy = "dispatch"
 let test#go#runner = 'gotest'
 
-nmap <silent> tn :TestNearest<CR>
-nmap <silent> tf :TestFile<CR>
-nmap <silent> ts :TestSuite<CR>
-nmap <silent> tl :TestLast<CR>
-nmap <silent> tv :TestVisit<CR>
-nmap <silent> tc :GoCover<CR>
-nmap <silent> tcc :GoCoverClearAll<CR>
+nnoremap <silent> tn :TestNearest<CR>
+nnoremap <silent> tf :TestFile<CR>
+nnoremap <silent> ts :TestSuite<CR>
+nnoremap <silent> tl :TestLast<CR>
+nnoremap <silent> tv :TestVisit<CR>
+nnoremap <silent> tc :GoCover<CR>
+nnoremap <silent> tcc :GoCoverClearAll<CR>
 
 "--------------------------------------------------------------------------
 "html setting
