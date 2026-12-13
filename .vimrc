@@ -316,7 +316,7 @@ nnoremap <Leader>b <Cmd>Ddu buffer -ui-param-ff-startFilter=v:false<CR>
 nnoremap <Leader>o <Cmd>Ddu line<CR>
 nnoremap <Leader>r <Cmd>Ddu register -ui-param-ff-startFilter=v:false<CR>
 nnoremap <Leader>e <Cmd>Ddu -name=file_rec<CR>
-nnoremap <Leader>g <Cmd>Ddu rg -name=grep -source-param-rg-input='`'Pattern: '->input('<cword>'->expand())`'<CR>
+nnoremap <Leader>/ <Cmd>Ddu rg -name=grep -source-param-rg-input='`'Pattern: '->input('<cword>'->expand())`'<CR>
 nnoremap <C-g> <Cmd>Ddu -name=grep<CR>
 nnoremap <C-n> <Cmd>call ddu#ui#multi_actions(['cursorNext', 'itemAction'], 'grep')<CR>
 nnoremap <C-p> <Cmd>call ddu#ui#multi_actions(['cursorPrevious', 'itemAction'], 'grep')<CR>
@@ -447,15 +447,15 @@ nnoremap sH <C-w>H
 
 nnoremap st :<C-u>tabnew<CR>
 nnoremap sn gt
-nnoremap sp gT
+nnoremap sN gT
 
 nnoremap s= <C-w>=
 nnoremap sw <C-w>w
 nnoremap so <C-w>_<C-w>|
 nnoremap sO <C-w>=
 
-nnoremap sN :<C-u>bn<CR>
-nnoremap sP :<C-u>bp<CR>
+nnoremap ]b :<C-u>bn<CR>
+nnoremap [b :<C-u>bp<CR>
 
 nnoremap sv :<C-u>vs<CR>
 nnoremap sp :<C-u>sp<CR>
@@ -481,20 +481,18 @@ nmap ,; :Ag<CR>
 
 "--------------------------------------------------------------------------
 "git setting
-nnoremap [fugitive]  <Nop>
-nmap <leader>g [fugitive]
-nnoremap <silent> [fugitive]s :G status<CR>
-nnoremap <silent> [fugitive]a :Gwrite<CR>
-nnoremap <silent> [fugitive]cv :G commit -v<CR>
-nnoremap          [fugitive]cm :G commit -a -m ""<Left>
-nnoremap          [fugitive]co :G checkout 
-nnoremap          [fugitive]cb :G checkout -b 
-nnoremap <silent> [fugitive]b :G blame<CR>
-nnoremap <silent> [fugitive]d :Gdiff<CR>
-nnoremap <silent> [fugitive]m :Gmerge<CR>
-nnoremap <silent> [fugitive]ps :G push<CR>
-nnoremap <silent> [fugitive]pl :G pull<CR>
-nnoremap <silent> [fugitive]br :G branch<CR>
+nnoremap <silent> <Leader>gs :G status<CR>
+nnoremap <silent> <Leader>ga :Gwrite<CR>
+nnoremap <silent> <Leader>gcv :G commit -v<CR>
+nnoremap          <Leader>gcm :G commit -a -m ""<Left>
+nnoremap          <Leader>gco :G checkout 
+nnoremap          <Leader>gcb :G checkout -b 
+nnoremap <silent> <Leader>gb :G blame<CR>
+nnoremap <silent> <Leader>gd :Gdiff<CR>
+nnoremap <silent> <Leader>gm :Gmerge<CR>
+nnoremap <silent> <Leader>gps :G push<CR>
+nnoremap <silent> <Leader>gpl :G pull<CR>
+nnoremap <silent> <Leader>gbr :G branch<CR>
 
 hi GitGutterAdd    guifg=#009900 ctermfg=2
 hi GitGutterChange guifg=#bbbb00 ctermfg=3
